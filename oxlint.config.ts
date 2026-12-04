@@ -111,6 +111,7 @@ export default defineConfig({
     "out/**",
     "next.config.js",
     "next.config.ts",
+    "src/components/react-bits/**",
   ],
   settings: {
     shadcn: {
