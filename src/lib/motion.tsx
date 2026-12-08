@@ -1,184 +1,105 @@
 "use client";
 
-import { type MotionProps, type Variants, motion } from "motion/react";
-import { type ReactNode, createContext, useContext, useSyncExternalStore } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import type { ReactNode } from "react";
 
-function subscribeToReducedMotion(callback: () => void): () => void {
-  const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-  mediaQuery.addEventListener("change", callback);
-  return () => {
-    mediaQuery.removeEventListener("change", callback);
-  };
-}
+export const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-function getReducedMotionSnapshot(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function getReducedMotionServerSnapshot(): boolean {
-  return false;
-}
-
-const ReducedMotionContext = createContext<boolean>(false);
-
-export function useReducedMotion(): boolean {
-  return useContext(ReducedMotionContext);
-}
-
-export function ReducedMotionProvider({ children }: { children: ReactNode }): ReactNode {
-  const prefersReducedMotion = useSyncExternalStore(
-    subscribeToReducedMotion,
-    getReducedMotionSnapshot,
-    getReducedMotionServerSnapshot,
-  );
-
-  return (
-    <ReducedMotionContext.Provider value={prefersReducedMotion}>
-      {children}
-    </ReducedMotionContext.Provider>
-  );
-}
-
-export const fadeIn: Variants = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1 },
-};
-
-export const fadeInUp: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0 },
-};
-
-export const fadeInDown: Variants = {
-  hidden: { opacity: 0, y: -20 },
-  visible: { opacity: 1, y: 0 },
-};
-
-export const scaleIn: Variants = {
-  hidden: { opacity: 0, scale: 0.95 },
-  visible: { opacity: 1, scale: 1 },
-};
-
-export const staggerContainer: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      delayChildren: 0.1,
-    },
-  },
-};
-
-export const reducedMotionVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1 },
-};
-
-export const defaultTransition = {
-  duration: 0.3,
-  ease: [0.4, 0, 0.2, 1] as const,
-};
-
-const reducedMotionTransition = { duration: 0.01 };
-
-export const springTransition = {
-  damping: 30,
-  stiffness: 300,
-  type: "spring" as const,
-};
-
-type MotionDivProps = {
-  variants?: Variants;
-  children?: ReactNode;
-  className?: string;
-} & MotionProps;
-
-export function MotionDiv({
-  variants = fadeInUp,
-  children,
-  className,
-  ...props
-}: MotionDivProps): ReactNode {
-  const prefersReducedMotion = useReducedMotion(),
-    activeVariants = prefersReducedMotion ? reducedMotionVariants : variants,
-    activeTransition = prefersReducedMotion ? reducedMotionTransition : defaultTransition;
-
-  return (
-    <motion.div
-      initial="hidden"
-      animate="visible"
-      variants={activeVariants}
-      transition={activeTransition}
-      className={className}
-      {...props}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-export function MotionSection({
-  variants = fadeInUp,
-  children,
-  className,
-  ...props
-}: MotionDivProps): ReactNode {
-  const prefersReducedMotion = useReducedMotion(),
-    activeVariants = prefersReducedMotion ? reducedMotionVariants : variants,
-    activeTransition = prefersReducedMotion ? reducedMotionTransition : defaultTransition;
-
-  return (
-    <motion.section
-      initial="hidden"
-      animate="visible"
-      variants={activeVariants}
-      transition={activeTransition}
-      className={className}
-      {...props}
-    >
-      {children}
-    </motion.section>
-  );
-}
-
-export function StaggerContainer({
-  children,
-  className,
-  ...props
-}: {
+type RevealProps = {
   children: ReactNode;
   className?: string;
-} & MotionProps): ReactNode {
-  const prefersReducedMotion = useReducedMotion();
+  /** Vertical offset for the entrance; ignored under reduced motion. */
+  y?: number;
+  delay?: number;
+  duration?: number;
+  /** Animate on mount instead of on first scroll into view. */
+  mount?: boolean;
+};
+
+/**
+ * Fades content in with a subtle upward slide. Used as a thin client leaf around
+ * server-rendered content so the content itself stays a Server Component.
+ */
+export function Reveal({
+  children,
+  className,
+  y = 16,
+  delay = 0,
+  duration = 0.6,
+  mount = false,
+}: RevealProps): ReactNode {
+  const reduce = useReducedMotion();
 
   return (
     <motion.div
-      initial="hidden"
-      animate="visible"
-      variants={prefersReducedMotion ? reducedMotionVariants : staggerContainer}
+      initial={{ opacity: 0, y: reduce ? 0 : y }}
+      {...(mount
+        ? { animate: { opacity: 1, y: 0 } }
+        : {
+            whileInView: { opacity: 1, y: 0 },
+            viewport: { once: true, margin: "-80px" },
+          })}
+      transition={{ duration, ease: EASE, delay }}
       className={className}
-      {...props}
     >
       {children}
     </motion.div>
   );
 }
 
+type StaggerGroupProps = {
+  children: ReactNode;
+  className?: string;
+  staggerChildren?: number;
+  delayChildren?: number;
+};
+
+/** Parent that staggers the entrance of its `StaggerItem` children on scroll. */
+export function StaggerGroup({
+  children,
+  className,
+  staggerChildren = 0.05,
+  delayChildren = 0,
+}: StaggerGroupProps): ReactNode {
+  return (
+    <motion.div
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, margin: "-80px" }}
+      variants={{
+        hidden: {},
+        visible: { transition: { staggerChildren, delayChildren } },
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+type StaggerItemProps = {
+  children: ReactNode;
+  className?: string;
+  y?: number;
+  duration?: number;
+};
+
+/** Direct child of `StaggerGroup`; inherits the parent's reveal state. */
 export function StaggerItem({
   children,
   className,
-  ...props
-}: {
-  children: ReactNode;
-  className?: string;
-} & MotionProps): ReactNode {
-  const prefersReducedMotion = useReducedMotion();
+  y = 16,
+  duration = 0.5,
+}: StaggerItemProps): ReactNode {
+  const reduce = useReducedMotion();
 
   return (
     <motion.div
-      variants={prefersReducedMotion ? reducedMotionVariants : fadeInUp}
+      variants={{
+        hidden: { opacity: 0, y: reduce ? 0 : y },
+        visible: { opacity: 1, y: 0, transition: { duration, ease: EASE } },
+      }}
       className={className}
-      {...props}
     >
       {children}
     </motion.div>
