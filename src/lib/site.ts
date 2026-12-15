@@ -12,6 +12,8 @@ export const site = {
   url: "https://obsync.mdelarue.dev",
   /** Google Play listing, e.g. "https://play.google.com/store/apps/details?id=…" */
   playStoreUrl: "",
+  /** Google Play URL for the beta testing phase. While set, every Play Store button points here and the download section shows a beta banner. Leave empty once the listing is in production. */
+  betaTestingUrl: "",
   /** Path in /public to a QR code image pointing at the Play listing, e.g. "/play-store-qr.svg" */
   playStoreQrImage: "",
   /** Product screenshots (WebP) shown in the download section, in phone order: center, left, right. Leave empty to fall back to the placeholder frame. */
@@ -33,3 +35,14 @@ export const site = {
 export function hasValue(value: string): boolean {
   return value.trim().length > 0;
 }
+
+/**
+ * Play Store URL every download button should use: the beta testing track while
+ * `site.betaTestingUrl` is set, the production listing otherwise.
+ */
+export const activePlayStoreUrl = hasValue(site.betaTestingUrl)
+  ? site.betaTestingUrl
+  : site.playStoreUrl;
+
+/** Whether the app is currently in its beta testing phase. */
+export const isBetaTesting = hasValue(site.betaTestingUrl);

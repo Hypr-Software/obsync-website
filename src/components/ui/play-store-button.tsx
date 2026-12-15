@@ -1,5 +1,5 @@
 import { OptionalLink } from "@/components/ui/optional-link";
-import { hasValue, site } from "@/lib/site";
+import { activePlayStoreUrl, hasValue } from "@/lib/site";
 
 function PlayMark() {
   return (
@@ -14,8 +14,9 @@ function PlayMark() {
 
 /**
  * Google Play download button. Renders nothing (or a "coming soon" hint) until
- * `site.playStoreUrl` is configured, so it can be dropped into the header and
- * download section without leaking a broken link.
+ * a Play Store URL is configured (beta testing track or production listing), so
+ * it can be dropped into the header and download section without leaking a
+ * broken link.
  */
 export function PlayStoreButton({
   className,
@@ -26,7 +27,7 @@ export function PlayStoreButton({
   onClick?: () => void;
   fallback?: "none" | "coming-soon";
 }) {
-  if (!hasValue(site.playStoreUrl)) {
+  if (!hasValue(activePlayStoreUrl)) {
     if (fallback === "coming-soon") {
       return (
         <span
@@ -42,7 +43,7 @@ export function PlayStoreButton({
 
   return (
     <OptionalLink
-      href={site.playStoreUrl}
+      href={activePlayStoreUrl}
       variant="storeBadge"
       className={className}
       onClick={onClick}
