@@ -2,7 +2,7 @@
 
 import { features } from "@/lib/config";
 import Lenis from "lenis";
-import { type ReactNode, useEffect } from "react";
+import { useEffect } from "react";
 
 const LENIS_OPTIONS = {
   duration: 1.6,
@@ -14,7 +14,11 @@ const LENIS_OPTIONS = {
   wheelMultiplier: 1,
 };
 
-export function SmoothScroll({ children }: { children: ReactNode }): ReactNode {
+/**
+ * Mounts Lenis smooth scrolling. Rendered only on the homepage so the `lenis`
+ * bundle stays out of every other route.
+ */
+export function SmoothScroll() {
   useEffect(() => {
     if (!features.smoothScroll) {
       return;
@@ -76,5 +80,5 @@ export function SmoothScroll({ children }: { children: ReactNode }): ReactNode {
     };
   }, []);
 
-  return children;
+  return null;
 }
