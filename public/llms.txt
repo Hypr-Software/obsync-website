@@ -1,0 +1,17 @@
+# Obsync
+
+> Obsidian Sync for Android. Fixed.
+
+Obsync keeps your Obsidian vault in sync with GitHub on Android using real, bundled native Git. Pull on open, push on leave, zero background polling.
+
+## Docs
+
+- [Home](https://obsync.mdelarue.dev/): The Obsync landing page.
+- [Blog](https://obsync.mdelarue.dev/blog): Guides on syncing an Obsidian vault on Android.
+- [Contact](https://obsync.mdelarue.dev/contact): Get in touch.
+- [Terms of service](https://obsync.mdelarue.dev/terms): The terms governing use of the site.
+- [Privacy policy](https://obsync.mdelarue.dev/privacy): How your data is handled.
+
+## Optional
+
+- [GitHub repository](https://github.com/Hypr-Software/obsync): The open-source project.
