@@ -1,15 +1,12 @@
 <div align="center">
 
-# Next.js 16 Template
+<img src="public/icon.png" width="80" height="80" alt="Obsync" />
 
-**Skip the setup. Keep the standards.**
+# Obsync
 
-Opinionated Next.js 16 starter with Cache Components, PPR and the React Compiler
+**Obsidian Sync for Android. Fixed.**
 
-<!-- The CI badge 404s until the repository is public and the workflow has run once.
-Restore it on the line below when that is true:
-[![CI](https://github.com/MatthewDlr/next-template/actions/workflows/ci.yml/badge.svg)](https://github.com/MatthewDlr/next-template/actions/workflows/ci.yml)
--->
+Obsync keeps your Obsidian vault in sync with GitHub on Android using real, bundled native Git. Pull on open, push on leave, zero background polling.
 
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Next.js](https://img.shields.io/badge/Next.js-16.3.1-black?logo=nextdotjs)](https://nextjs.org)
@@ -22,6 +19,8 @@ Restore it on the line below when that is true:
 
 </div>
 
+Landing site for [Obsync](https://github.com/Hypr-Software/obsync), live at [obsync.mdelarue.dev](https://obsync.mdelarue.dev).
+
 ## Quick start
 
 Requires Node.js 24 and pnpm 12.
@@ -31,73 +30,32 @@ pnpm install
 pnpm dev
 ```
 
-## Feature Highlights
+Open [http://localhost:3000](http://localhost:3000).
 
+## What's in the site
+
+- 📱 **Download section**: Play Store badge, QR code and product screenshots, with a beta testing phase banner when `betaTestingUrl` is set.
+- 🔁 **Product sections**: hero, vault folder, how-it-works, WebGL sync engine, comparison table and security shield.
+- 📝 **Blog**: guides on syncing an Obsidian vault on Android, with article pages and table of contents.
+- ⚖️ **Legal**: privacy policy, terms of service and contact.
+- 🔍 **Crawlers**: robots, sitemap and `llms.txt`.
 - ⚡ **Next.js 16 + React 19**: App Router, Cache Components, PPR, partial prefetching and the React Compiler.
 - 🛡️ **TypeScript 7**: ES2024 target, strict mode, `noUncheckedIndexedAccess` and path aliases.
 - 🎨 **Tailwind 4 + Shadcn**: CSS-first tokens, Lucide icons and shadcn lint rules.
-- <img src="https://oxc.rs/logo-without-border.svg" height="18" alt="" /> **Oxlint**: type-aware linting and AI anti-slop rules. 50x to 100x faster than ESLint.
-- <img src="https://oxc.rs/logo-without-border.svg" height="18" alt="" /> **Oxfmt**: 100 columns, sorted imports and Tailwind classes, around 30x faster than Prettier.
-- <img src="https://vitest.dev/logo-without-border.svg" height="18" alt="" /> **Vitest 5**: the fastest test runner for node.js, with browser mode enabled.
+- <img src="https://oxc.rs/logo-without-border.svg" height="18" alt="" /> **Oxlint + Oxfmt**: type-aware linting and formatting built for speed.
 - 🎬 **Motion + Lenis**: reduced-motion aware primitives and smooth scroll behind a flag.
-- 🤖 **Agentic Development**: Optimized scripts for AI agents.
-- 🔒 **Security**: release age, exotic subdependency block and pinned React types.
-
-## Project structure
-
-```text
-.
-├── .github/workflows/ci.yml
-├── src
-│   ├── app
-│   │   ├── globals.css
-│   │   ├── layout.tsx
-│   │   └── page.tsx
-│   └── lib
-│       ├── config.ts
-│       ├── motion.tsx
-│       ├── providers.tsx
-│       ├── smooth-scroll.tsx
-│       └── utils.ts
-├── AGENTS.md
-├── components.json
-├── next.config.ts
-├── oxlint.config.ts
-├── package.json
-├── pnpm-workspace.yaml
-├── postcss.config.mjs
-├── tsconfig.json
-└── vitest.config.mts
-```
+- 🤖 **Agentic development**: `AGENTS.md` plus `pnpm lint:agent` and `pnpm test:agent` reporters.
+  |
 
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs on every pull request targeting `main` and every push to `main`:
 
 1. `pnpm install --frozen-lockfile`
-2. `pnpm fmt:check`
-3. `pnpm lint:ci`
-4. `pnpm build`
-
-The job is named `Format, lint and build`. Make it required in Settings → Branches (or Rulesets) so a pull request cannot merge while it is red.
-
-## Agentic Development
-
-Every check has a non-interactive, machine-friendly entry point, so an agent does not have to parse a watch UI or a human report:
-
-- **`AGENTS.md`** defines the loop: plan the component tree and decide what renders on the server, implement in small steps while running the checks, then test the finished feature. It also lists the conventions the linter enforces and where each kind of file belongs.
-- **`pnpm lint:agent`** runs Oxlint with `agent` reporter, which returns compact diagnostics instead of the default human format. Oxlint runs with type checking, react rules and the shadcn anti-slop plugin.
-- **`pnpm test:agent`** runs Vitest once with the `agent` reporter, built for machine consumption rather than the interactive UI.
-- **`pnpm fmt:check`** is the non-interactive formatting check for agents that should not rewrite files.
-
-> [!NOTE]
-> The skills and agents listed in `AGENTS.md` are not complete yet and may be released in the future.
-
-## Renaming the template
-
-> [!TIP]
-> **Rename the repository before you build on it.**
-> Update the `"name"` field in `package.json`, the title at the top of this file, and the metadata in `src/app/layout.tsx`. If you started from **Use this template**, your repository already has a fresh history with a single commit.
+2. `next typegen` — generates the route types (`PageProps<...>`) that type-aware linting needs on a fresh checkout
+3. `pnpm fmt:check`
+4. `pnpm lint:ci`
+5. `pnpm build`
 
 ## Contributing
 
@@ -105,6 +63,7 @@ Issues and pull requests are welcome. Before opening a pull request, run the sam
 
 ```bash
 pnpm fmt:check
+pnpm exec next typegen
 pnpm lint:ci
 pnpm build
 ```
