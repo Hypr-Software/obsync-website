@@ -16,7 +16,8 @@
     "fmt:check": "oxfmt --check",
     "test": "vitest",
     "test:agent": "vitest run --reporter=agent",
-    "test:ui": "vitest --ui --open"
+    "test:ui": "vitest --ui --open",
+    "check:bundle": "node scripts/check-bundle.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

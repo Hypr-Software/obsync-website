@@ -151,6 +151,10 @@ const CELL_WIDTH = 72;
 const CELL_HEIGHT = 120;
 const BURSTS = 4;
 const INTRO_SECONDS = 2.6;
+// Decorative background: 30fps halves the per-second main-thread and GPU cost
+// with no perceptible loss on slow-flowing streams.
+const FRAME_MIN = 1000 / 30;
+const SLOW_FRAME = (FRAME_MIN * 1.45) / 1000;
 const GLINT_FROM = Math.log(0.16);
 const GLINT_SPAN = Math.log(1.7) - GLINT_FROM;
 const TAU = Math.PI * 2;
@@ -907,6 +911,20 @@ const createStream = (
     return [0.039, 0.039, 0.039];
   };
 
+  // The backdrop walk hits getComputedStyle, so it must never run per frame:
+  // refresh only on mount, resize, theme flips and prop changes.
+  const syncBackdrop = () => {
+    backdrop = readBackdrop();
+    ink = 0.2126 * backdrop[0] + 0.7152 * backdrop[1] + 0.0722 * backdrop[2] > 0.5;
+    uniforms.uWhite.value = ink ? 0 : 1;
+    compositeUniforms.uInk.value = ink ? 1 : 0;
+    compositeUniforms.uBackdrop.value.set(
+      toLinear(backdrop[0]),
+      toLinear(backdrop[1]),
+      toLinear(backdrop[2]),
+    );
+  };
+
   const sheet = doc.createElement("canvas");
   const pen = sheet.getContext("2d");
   let atlas: THREE.CanvasTexture | null = null;
@@ -1058,6 +1076,8 @@ const createStream = (
   let filmClock = 0;
   let swell = 0;
   let sinceBurst = 0;
+  let backdrop: Rgb = [0.039, 0.039, 0.039];
+  let ink = false;
   let intro =
     settingsRef.current.intro && !settingsRef.current.reduced && !settingsRef.current.paused
       ? 0
@@ -1358,9 +1378,6 @@ const createStream = (
     geometry.kappas = kappas;
     geometry.widest = widest;
     geometry.from = funnel ? -1.05 : -back / length - 0.05;
-    const backdrop = readBackdrop();
-    const ink = 0.2126 * backdrop[0] + 0.7152 * backdrop[1] + 0.0722 * backdrop[2] > 0.5;
-    uniforms.uWhite.value = ink ? 0 : 1;
     const first = readColor(settings.colors?.[0] ?? DEFAULT_COLORS[0]) ?? [0.32, 0.15, 1, 1];
     const second = readColor(settings.colors?.[1] ?? DEFAULT_COLORS[1]) ?? [1, 0.62, 0.99, 1];
     const labA = toLab([toLinear(first[0]), toLinear(first[1]), toLinear(first[2])]);
@@ -1454,7 +1471,6 @@ const createStream = (
     );
     compositeUniforms.uGlow.value = clamp(finite(settings.glow, 1), 0, 4) * (ink ? 0.1 : 0.4);
     compositeUniforms.uExposure.value = clamp(finite(settings.intensity, 1), 0, 4);
-    compositeUniforms.uInk.value = ink ? 1 : 0;
     compositeUniforms.uGrain.value = clamp(finite(settings.grain, 0.2), 0, 1);
     compositeUniforms.uFilm.value = film;
     compositeUniforms.uSeed.value = grain;
@@ -1500,6 +1516,10 @@ const createStream = (
   function tick(time: number) {
     raf = 0;
     if (destroyed || lost) return;
+    if (last && time - last < FRAME_MIN) {
+      if (running()) raf = view.requestAnimationFrame(tick);
+      return;
+    }
     const pause = last ? Math.max(0, (time - last) / 1000) : 0;
     const dt = last ? Math.min(0.05, pause) : 1 / 60;
     last = time;
@@ -1510,7 +1530,7 @@ const createStream = (
     } else if (pause > 0 && adaptive) {
       counted++;
       spent += pause;
-      if (pause > 0.024) slow++;
+      if (pause > SLOW_FRAME) slow++;
     }
     if (counted >= 60) {
       const average = spent / counted;
@@ -1548,6 +1568,7 @@ const createStream = (
     height = Math.max(1, root.clientHeight || rect.height);
     pixelRatio = ratioFor();
     warmup = 24;
+    syncBackdrop();
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(width, height, false);
     const w = canvas.width;
@@ -1707,6 +1728,7 @@ const createStream = (
 
   const onTheme = () => {
     if (destroyed || lost) return;
+    syncBackdrop();
     if (!raf) render();
   };
 
@@ -1748,6 +1770,7 @@ const createStream = (
   return {
     sync: () => {
       if (destroyed || lost) return;
+      syncBackdrop();
       if (Math.abs(ratioFor() - pixelRatio) > 1e-3) {
         resize();
         return;

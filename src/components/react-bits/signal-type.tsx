@@ -622,17 +622,19 @@ export const SignalType = forwardRef<SignalTypeHandle, SignalTypeProps>(function
 
   const tint = `color-mix(in srgb, ${color} ${Math.round(clamp(outlineOpacity, 0, 1) * 100)}%, transparent)`;
   const size = clamp(glowSize, 0, 4);
+  // Start fully lit so the text is visible in the server-rendered shell before
+  // any JS runs; the ignition effect then plays from this state on mount.
   const baseStyle: CSSProperties =
     unlit === "outline"
-      ? { WebkitTextFillColor: "#000", filter: `url(#${filterId})`, opacity: still ? 0 : 1 }
-      : { WebkitTextFillColor: unlit === "dim" ? tint : "transparent", opacity: still ? 0 : 1 };
+      ? { WebkitTextFillColor: "#000", filter: `url(#${filterId})`, opacity: 0 }
+      : { WebkitTextFillColor: unlit === "dim" ? tint : "transparent" };
   const glowStyle: CSSProperties = {
     ...layerStyle,
     WebkitTextFillColor: "transparent",
     textShadow: `0 0 ${(0.05 * size).toFixed(3)}em ${glowColor}, 0 0 ${(0.24 * size).toFixed(3)}em ${glowColor}`,
-    opacity: still ? steadyGlow(glow) : 0,
+    opacity: steadyGlow(glow),
   };
-  const fillStyle: CSSProperties = { ...layerStyle, color, opacity: still ? 1 : 0 };
+  const fillStyle: CSSProperties = { ...layerStyle, color, opacity: 1 };
 
   return (
     <Tag

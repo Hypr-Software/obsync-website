@@ -225,6 +225,21 @@
   );
 }
 
+/* Static stand-in for the hero's WebGL stream, visible before JS loads */
+@utility hero-stream-poster {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgb(82 39 255 / 0.09) 0px,
+      transparent 2px,
+      transparent 58px,
+      rgb(255 159 252 / 0.05) 60px
+    ),
+    radial-gradient(58% 42% at 50% 56%, rgb(82 39 255 / 0.32), transparent 72%),
+    radial-gradient(34% 26% at 36% 46%, rgb(255 159 252 / 0.12), transparent 70%),
+    linear-gradient(#050505, #0a0a0a);
+}
+
 @utility dot-grid {
   background-image: radial-gradient(circle, rgb(0 0 0 / 0.07) 1px, transparent 1px);
   background-size: 16px 16px;
